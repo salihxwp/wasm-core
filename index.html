@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta
+      name="description"
+      content="Linux'u WASM tabanlı x86 emülasyonu ile tarayıcınızda çalıştırın."
+    />
+    <title>WASM CORE — Tarayıcıda Linux</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="WASM CORE ana sayfa">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span>WASM CORE</span>
+        </a>
+
+        <div class="workspace-label" data-i18n="workspaceLabel">ÇALIŞMA ALANI</div>
+        <nav class="navigation" aria-label="Ana menü" data-i18n-aria-label="navigation">
+          <a class="nav-item active" href="#workspace" data-i18n-aria-label="desktop">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            <span data-i18n="desktop">Linux masaüstü</span>
+          </a>
+          <a class="nav-item" href="#about">
+            <span class="nav-icon" aria-hidden="true">ⓘ</span>
+            <span data-i18n="about">Hakkında</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <span class="online-dot" aria-hidden="true"></span>
+          <span data-i18n="runningInBrowser">İşlem tarayıcınızda çalışır</span>
+        </div>
+      </aside>
+
+      <main class="main-content" id="workspace">
+        <header class="topbar">
+          <div class="breadcrumb">
+            <span data-i18n="workspace">Çalışma alanı</span>
+            <span class="breadcrumb-separator">/</span>
+            <strong data-i18n="desktop">Linux masaüstü</strong>
+          </div>
+          <div class="topbar-actions">
+            <select class="preference-select" id="language-select" aria-label="Dil" data-i18n-aria-label="siteLanguage">
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+            </select>
+            <span id="language-select-anchor" hidden></span>
+            <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Temayı değiştir">
+              <span aria-hidden="true">☾</span>
+            </button>
+            <div class="runtime-pill">
+              <span class="runtime-dot" aria-hidden="true"></span>
+              <span data-i18n="runtime">WASM emülatörü</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow" data-i18n="vmEyebrow">TARAYICIDA SANAL MAKİNE</div>
+            <h1 data-i18n="welcome">Linux'a hoş geldin.</h1>
+            <p data-i18n="intro">Kurulum yok, sunucu yok. Linux'u doğrudan tarayıcında başlat.</p>
+          </div>
+          <div class="heading-badge" aria-label="v86 x86 emülatörü">
+            <span class="badge-symbol" aria-hidden="true">⌘</span>
+            <span><strong>v86</strong><small>x86 emülatörü</small></span>
+          </div>
+        </section>
+
+        <section class="vm-card" aria-label="Linux sanal makinesi" data-i18n-aria-label="virtualMachine">
+          <div class="vm-toolbar">
+            <div class="vm-title">
+              <span class="window-icon" aria-hidden="true">▣</span>
+              <div>
+                <strong data-i18n="vmTitle">TinyCore Linux masaüstü</strong>
+                <span>TinyCore 11 · x86</span>
+              </div>
+            </div>
+            <div class="vm-actions">
+              <span class="status-label" id="status-label" role="status" aria-live="polite">
+                <span class="status-indicator" id="status-indicator"></span>
+                <span id="status-text" data-i18n="ready">Hazır</span>
+              </span>
+              <button class="icon-button" id="pause-button" type="button" disabled aria-label="Duraklat" data-i18n-aria-label="pause">
+                <span aria-hidden="true">Ⅱ</span>
+              </button>
+              <button class="icon-button" id="restart-button" type="button" disabled aria-label="Yeniden başlat" data-i18n-aria-label="restart">
+                <span aria-hidden="true">↻</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="snapshot-toolbar" aria-label="Oturum kayıtları" data-i18n-aria-label="snapshotControls">
+            <label class="sr-only" for="snapshot-select" data-i18n="files">Kayıtlar ve dosyalar</label>
+            <select id="snapshot-select" class="snapshot-select">
+              <option value="" data-i18n="noSnapshots">Kayıt yok</option>
+            </select>
+            <button class="small-button" id="save-button" type="button" disabled data-i18n="saveSnapshot">Kayıt oluştur</button>
+            <button class="small-button" id="restore-button" type="button" disabled data-i18n="restoreSnapshot">Kaydı geri yükle</button>
+            <button class="small-button" id="export-button" type="button" disabled data-i18n="exportSnapshot">Dışa aktar</button>
+            <button class="small-button" id="import-button" type="button" data-i18n="importSnapshot">İçe aktar</button>
+            <button class="small-button danger-button" id="reset-button" type="button" data-i18n="reset">Temiz oturum</button>
+            <input id="import-input" type="file" accept=".v86state,application/octet-stream" hidden />
+          </div>
+
+          <div class="vm-screen-wrap">
+            <div class="vm-screen" id="screen-container" tabindex="0" aria-label="Linux ekranı" data-i18n-aria-label="vmScreen">
+              <div class="screen-text" style="white-space: pre; font: 14px monospace; line-height: 14px"></div>
+              <canvas class="screen-canvas" style="display: none"></canvas>
+            </div>
+            <div class="screen-overlay" id="screen-overlay">
+              <div class="launch-card">
+                <div class="launch-icon" aria-hidden="true">⌁</div>
+                <h2 data-i18n="startSession">Linux oturumunu başlat</h2>
+                <p data-i18n="startDescription">Hafif TinyCore masaüstü tarayıcında çalışır. İlk açılışta sistem imajı indirilir.</p>
+                <button class="primary-button" id="start-button" type="button">
+                  <span aria-hidden="true">▶</span>
+                  <span data-i18n="startLinux">Linux'u başlat</span>
+                </button>
+                <button class="secondary-button" id="restore-last-button" type="button" hidden>
+                  <span data-i18n="restoreLast">Son oturumu geri yükle</span>
+                </button>
+                <span class="launch-note" data-i18n="launchNote">Emülasyon cihazında çalışır · Sunucuya komut gönderilmez</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-footer">
+            <div class="progress-track" aria-hidden="true">
+              <span id="download-progress"></span>
+            </div>
+            <p id="helper-text" data-i18n="clickToStart">Başlat'a tıkla; masaüstü açıldıktan sonra ekrana tıklayıp kullan.</p>
+            <a href="https://github.com/copy/v86" target="_blank" rel="noreferrer">v86 açık kaynak ↗</a>
+          </div>
+        </section>
+
+        <section class="info-grid" id="about">
+          <article class="info-card">
+            <span class="info-icon blue" aria-hidden="true">◈</span>
+            <div>
+              <h3 data-i18n="aboutTitle">Tarayıcıda çalışır</h3>
+              <p data-i18n="aboutText">x86 emülasyonu WebAssembly ile tarayıcında çalışır; backend gerekmez.</p>
+            </div>
+          </article>
+          <article class="info-card">
+            <span class="info-icon green" aria-hidden="true">⌁</span>
+            <div>
+              <h3 data-i18n="lightweightTitle">Hafif Linux</h3>
+              <p data-i18n="lightweightText">TinyCore Linux masaüstü ve Apps paket yöneticisi tarayıcı içinde açılır.</p>
+            </div>
+          </article>
+          <article class="info-card">
+            <span class="info-icon violet" aria-hidden="true">↗</span>
+            <div>
+              <h3 data-i18n="vercelTitle">Vercel'e hazır</h3>
+              <p data-i18n="vercelText">Statik Vite derlemesi. README'deki adımlarla Vercel'e deploy edebilirsin.</p>
+            </div>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <span data-i18n="footerDemo">WASM CORE</span>
+          <span><span data-i18n="noticesLead">v86 ve Linux imajı için</span> <a href="THIRD_PARTY_NOTICES.md" data-i18n="notices">açık kaynak bildirimleri</a></span>
+        </footer>
+      </main>
+    </div>
+    <dialog class="app-dialog setup-dialog" id="setup-dialog">
+      <form method="dialog" class="dialog-shell" id="setup-form">
+        <header class="dialog-header"><h2 data-i18n="firstRunTitle">Hoş geldin</h2></header>
+        <div class="dialog-body">
+          <p data-i18n="firstRunDescription">Site ve Linux için dili seç. Bu tercih çerezlerde saklanır.</p>
+          <label for="language-select" data-i18n="siteLanguage">Dil</label>
+          <div id="setup-language-slot"></div>
+          <p class="language-hint" data-i18n="guestLanguageHelp">Linux bu dili sonraki başlatmada kullanır.</p>
+        </div>
+        <footer class="dialog-footer">
+          <button class="primary-button" id="setup-continue" type="submit" data-i18n="continue">Devam et</button>
+        </footer>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
